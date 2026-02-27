@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="top-nav">
+            <h1>Dashboard</h1>
+            <div class="actions">
+                <button id="addCategoryBtn" class="btn btn-secondary">+ New Category</button>
+                <button id="addLinkBtn" class="btn btn-primary">+ New Link</button>
+            </div>
+        </header>
+
+        <main id="board" class="board">
+            <!-- Categories will be injected here -->
+        </main>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modalOverlay" class="modal-overlay"></div>
+
+    <!-- Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-header">
+            <h2 id="categoryModalTitle">Add Category</h2>
+            <button class="close-modal" data-modal="categoryModal">&times;</button>
+        </div>
+        <form id="categoryForm">
+            <div class="form-group">
+                <label for="categoryName">Name</label>
+                <input type="text" id="categoryName" required placeholder="e.g. Work, Social, Tools">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-modal" data-modal="categoryModal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Category</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Link Modal -->
+    <div id="linkModal" class="modal">
+        <div class="modal-header">
+            <h2 id="linkModalTitle">Add Link</h2>
+            <button class="close-modal" data-modal="linkModal">&times;</button>
+        </div>
+        <form id="linkForm">
+            <input type="hidden" id="linkId">
+            <div class="form-group">
+                <label for="linkName">Name</label>
+                <input type="text" id="linkName" required placeholder="e.g. GitHub">
+            </div>
+            <div class="form-group">
+                <label for="linkUrl">URL</label>
+                <input type="url" id="linkUrl" required placeholder="https://github.com">
+            </div>
+            <div class="form-group">
+                <label for="linkCategory">Category</label>
+                <select id="linkCategory" required>
+                    <!-- Options injected here -->
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary close-modal" data-modal="linkModal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Link</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Templates for dynamic rendering -->
+    <template id="categoryTemplate">
+        <div class="category" data-type="category">
+            <div class="category-header">
+                <div class="drag-handle category-drag" title="Drag to reorder">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                        <circle cx="9" cy="5" r="1" />
+                        <circle cx="9" cy="12" r="1" />
+                        <circle cx="9" cy="19" r="1" />
+                        <circle cx="15" cy="5" r="1" />
+                        <circle cx="15" cy="12" r="1" />
+                        <circle cx="15" cy="19" r="1" />
+                    </svg>
+                </div>
+                <h3 class="category-title"></h3>
+                <div class="category-actions">
+                    <button class="btn-icon delete-category" title="Delete Category">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2"
+                            fill="none">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="links-grid"></div>
+        </div>
+    </template>
+
+    <template id="linkTemplate">
+        <a href="" class="link-card" target="_blank" rel="noopener noreferrer" data-type="link">
+            <div class="drag-handle link-drag" title="Drag to reorder">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+                    <circle cx="9" cy="5" r="1" />
+                    <circle cx="9" cy="12" r="1" />
+                    <circle cx="9" cy="19" r="1" />
+                    <circle cx="15" cy="5" r="1" />
+                    <circle cx="15" cy="12" r="1" />
+                    <circle cx="15" cy="19" r="1" />
+                </svg>
+            </div>
+            <div class="link-content">
+                <div class="link-icon">
+                    <img src="" alt="" class="favicon"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <span class="fallback-icon"></span>
+                </div>
+                <div class="link-details">
+                    <span class="link-name"></span>
+                    <span class="link-url-display"></span>
+                </div>
+            </div>
+            <div class="link-actions">
+                <button type="button" class="btn-icon edit-link" title="Edit Link" aria-label="Edit">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                </button>
+                <button type="button" class="btn-icon delete-link" title="Delete Link" aria-label="Delete">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                </button>
+            </div>
+        </a>
+    </template>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
